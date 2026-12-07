@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070718"><title>Nuestro universo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050512;color:white;font-family:Georgia,serif}button{font:inherit;cursor:pointer} .scene{position:absolute;inset:0;overflow:hidden;transition:opacity 1.6s,transform 1.6s}.hidden{opacity:0;pointer-events:none;transform:scale(1.08)}
+#intro{background:linear-gradient(180deg,#07091e 0%,#1b1641 50%,#0b091c 75%,#02040a 100%)}#intro:before{content:"";position:absolute;inset:0;background:var(--cover-image) center/cover no-repeat;opacity:0;animation:reveal 2s forwards}@keyframes reveal{to{opacity:1}}
+.intro-title{position:absolute;top:9%;width:100%;text-align:center;font-size:clamp(23px,6vw,35px);letter-spacing:.06em;text-shadow:0 0 16px #b1a5ff;animation:fade 3s both}@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#telescope{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);border:1px solid #b8a4ff88;background:#09091d9c;color:white;border-radius:40px;padding:14px 22px;box-shadow:0 0 22px #7362dd55}#telescope:active{transform:translateX(-50%) scale(.96)}
+#space{background:radial-gradient(ellipse at 30% 30%,#35205d88,transparent 53%),radial-gradient(ellipse at 85% 75%,#112c6688,transparent 52%),#050511}
+.nebula{position:absolute;inset:-25%;background:radial-gradient(ellipse at 40% 35%,#40207966,transparent 38%),radial-gradient(ellipse at 75% 60%,#1d408455,transparent 37%);filter:blur(25px);animation:drift 28s ease-in-out infinite alternate}
+.nebula.two{transform:rotate(35deg);opacity:.65;animation-duration:38s;animation-direction:alternate-reverse}@keyframes drift{from{transform:translate(-4%,-2%) scale(1)}to{transform:translate(5%,3%) scale(1.13)}}
+#meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none}.meteor{position:absolute;width:110px;height:1px;background:linear-gradient(90deg,transparent,#a9b8ff88,#fff);filter:drop-shadow(0 0 5px #c5b5ff);transform:rotate(-30deg);opacity:0;animation:shoot 9s linear infinite}@keyframes shoot{0%,77%{opacity:0;transform:translate(0,0) rotate(-30deg)}79%{opacity:.9}84%{opacity:0;transform:translate(-190px,110px) rotate(-30deg)}100%{opacity:0}}#stars{position:absolute;inset:0;pointer-events:none} .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 7px #c2bcff;animation:twinkle var(--t) ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.18;transform:scale(.65)}to{opacity:.95;transform:scale(1.5)}}
+#constellation{position:absolute;left:5%;top:20%;width:90%;height:60%;overflow:visible;filter:drop-shadow(0 0 5px #a99bff)}.line{fill:none;stroke:#c1b1ff;stroke-width:.6;stroke-opacity:.75;stroke-dasharray:100;stroke-dashoffset:100;animation:draw 3.5s ease forwards 1.1s}@keyframes draw{to{stroke-dashoffset:0}}.node{fill:#fff;stroke:#b6a0ff;stroke-width:1;cursor:pointer;filter:drop-shadow(0 0 4px white);animation:pulse 2.8s ease-in-out infinite alternate}@keyframes pulse{to{r:2.9;opacity:.65}}
+#hint{position:absolute;bottom:10%;width:100%;text-align:center;color:#ddd3ff;font-size:13px;letter-spacing:.08em;animation:fade 3s 2s both}
+#back{position:absolute;top:env(safe-area-inset-top,16px);left:12px;margin-top:15px;background:#09091d99;color:white;border:1px solid #a79af577;border-radius:50%;width:42px;height:42px}
+#modal{position:absolute;inset:0;background:#02020acb;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(12px)}#modal.show{display:flex}.memory{width:min(100%,420px);background:#15122a;border:1px solid #a699e477;border-radius:20px;padding:18px;text-align:center;box-shadow:0 0 35px #45347855}.memory img{width:100%;height:45vh;object-fit:contain;border-radius:12px;background:#090817}.memory p{font-style:italic;line-height:1.5}.memory button{border:0;background:#7663aa;color:white;border-radius:25px;padding:10px 22px}
+
+#musicToggle{position:absolute;right:15px;top:calc(env(safe-area-inset-top) + 15px);z-index:12;width:45px;height:45px;border-radius:50%;background:#231736cc;border:1px solid #d7a6f0;color:#f7d9ff;box-shadow:0 0 14px #9c68c777;font-size:23px}
+#player{position:absolute;z-index:11;top:calc(env(safe-area-inset-top) + 68px);right:12px;width:min(350px,calc(100vw - 24px));max-height:75dvh;overflow:auto;border:1px solid #c99be3;border-radius:17px;background:#151024a8;backdrop-filter:blur(7px);box-shadow:0 12px 45px #0009;padding:16px;opacity:0;pointer-events:none;transform:translateY(-12px) scale(.97);transition:.3s}
+#player::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.45;background-image:radial-gradient(circle,#f6dfff 1px,transparent 1.7px),radial-gradient(circle,#d5bcff .8px,transparent 1.5px);background-size:49px 61px,73px 89px;background-position:11px 18px,35px 49px;animation:playerStars 7s ease-in-out infinite alternate}
+#playerSparkles{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;pointer-events:none;border-radius:inherit}
+#playerSparkles i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px #e1c8ff;animation:twinkle var(--t) ease-in-out infinite alternate}
+#musicToggle{display:none}body.in-space #musicToggle{display:block}
+@keyframes playerStars{from{opacity:.2}to{opacity:.58}}
+#player>*:not(#playerSparkles){position:relative;z-index:1}
+#player.open{opacity:1;pointer-events:auto;transform:none}
+.album{display:flex;gap:12px;align-items:center}.cover{width:82px;height:82px;border-radius:10px;background:linear-gradient(135deg,#4b286a,#1c315d);object-fit:cover}.songtitle{font-size:16px}.artist{color:#b6a5ca;font-size:13px;margin-top:5px}
+#seek{width:100%;accent-color:#d5a6ed;margin-top:18px}.timings{display:flex;justify-content:space-between;color:#c8b6d8;font:12px sans-serif}
+.controls{display:flex;justify-content:center;gap:24px;align-items:center;margin:15px 0}.controls button{background:transparent;border:0;color:#f4ddff;font-size:25px}.controls #playPause{background:#d8b3eb;color:#261432;border-radius:50%;width:48px;height:48px}
+#playlist{border-top:1px solid #564266;padding-top:8px;max-height:170px;overflow-y:auto}.track{width:100%;display:flex;gap:9px;align-items:center;padding:10px 4px;text-align:left;color:#e9dbf2;background:transparent;border:0;border-bottom:1px solid #ffffff18}.track.active{color:#f4bfff}.track small{color:#ab9abb;display:block;margin-top:3px}
+#intro{height:100dvh;cursor:default}#intro:before{background-position:center center} .intro-title{pointer-events:none}
+#telescopeHotspot{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}#telescopeArea{pointer-events:auto;cursor:pointer}
+#intro{background:#080719}
+#intro:before{filter:blur(22px) brightness(.48);transform:scale(1.08)}
+#intro:after{display:none}
+.intro-title{z-index:3}
+#telescopeHotspot{z-index:5}
+html,body{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}.scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;transform:none!important}.scene.hidden{opacity:0!important;pointer-events:none!important;transform:none!important}#intro{background:#050512!important}#intro:before{background-image:var(--cover-image)!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;opacity:1!important;animation:none!important}#intro:after{display:none}#telescopeHotspot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:8!important;touch-action:none!important}#space{overflow:hidden!important}#floatingHint{position:absolute;z-index:12;left:12%;top:30%;border:0;background:transparent;color:#fff7ce;font-size:28px;text-shadow:0 0 8px #fff,0 0 18px #f4d0ff;animation:hintFloat 7s ease-in-out infinite alternate;touch-action:manipulation}@keyframes hintFloat{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(52vw,18vh) rotate(18deg)}}#hintMessage{position:absolute;z-index:13;left:50%;top:18%;transform:translateX(-50%);width:max-content;max-width:85vw;padding:12px 18px;border-radius:15px;background:#120c30dd;color:white;text-align:center;box-shadow:0 0 22px #b69cff88;font-size:15px;display:none;pointer-events:none}#hintMessage.visible{display:block}
+#intro::before,#intro::after{content:none!important;display:none!important}
+#coverPhoto{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;opacity:1!important;filter:none!important;transform:none!important;z-index:0!important;pointer-events:none!important}
+#intro .intro-title{z-index:2!important;pointer-events:none!important}
+#telescopeHotspot{z-index:6!important}
+#floatingHint{z-index:10!important;touch-action:manipulation!important}
+#hintMessage{z-index:11!important}
+#intro,#space{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+
+#intro{background:#09091b!important}
+#intro::before{content:""!important;display:block!important;position:absolute!important;inset:-2%!important;
+background-image:url("media/image_07f5e8952dacb2.jpg")!important;
+background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+filter:blur(20px) brightness(.55)!important;transform:scale(1.08)!important;opacity:1!important;z-index:0!important;pointer-events:none!important}
+#coverPhoto{object-fit:contain!important;object-position:center center!important;z-index:1!important}
+
+/* Interacción discreta: únicamente la silueta del telescopio. */
+#telescopeHotspot, #telescopeArea {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+#telescopeHotspot:focus, #telescopeHotspot:focus-visible,
+#telescopeArea:focus, #telescopeArea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#telescopeArea { fill: transparent !important; stroke: transparent !important; pointer-events: visibleFill !important; }
+#intro, #intro * { -webkit-tap-highlight-color: transparent !important; }
+
+/* Portada a pantalla completa sin bandas ni fondos difuminados. */
+#intro::before,#intro::after{display:none!important;content:none!important}
+#coverPhoto{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;filter:none!important;transform:none!important}
+#intro{overflow:hidden!important;background:#090719!important}
+
+/* Invitación de estrellas: solo en la zona superior del cielo. */
+#skyInvitation{position:absolute;top:6%;left:5%;width:90%;height:17%;z-index:3;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 3px #d9d4ff)}
+.sky-letter-line{fill:none;stroke:#c7d8ff;stroke-width:.48;stroke-opacity:.67;stroke-linejoin:round}
+.sky-letter-star{fill:#fff8df;filter:drop-shadow(0 0 1.5px #fff);animation:skyShimmer 3.5s ease-in-out infinite alternate}
+@keyframes skyShimmer{from{opacity:.55}to{opacity:1}}
+
+/* Letras con nodos sencillos, ubicadas en el cielo despejado */
+#skyInvitation{position:absolute!important;left:23%!important;top:16%!important;width:72%!important;height:23%!important;z-index:4!important;overflow:visible!important;pointer-events:none!important;filter:drop-shadow(0 0 2px #b9acff)!important}
+.sky-link{stroke:#d8caff;stroke-width:.65;stroke-opacity:.8;stroke-linecap:round}
+.sky-node{fill:#fff5f6;stroke:#d5baff;stroke-width:.4;filter:drop-shadow(0 0 2px #fff)}
+#fourth{background:radial-gradient(ellipse at 50% 42%,#292052,#06071b 68%,#02030b)}.fourth-center{position:absolute;top:43%;left:5%;width:90%;text-align:center;transform:translateY(-50%);color:#eee8ff;letter-spacing:.07em}.fourth-center p{font-size:clamp(18px,4.5vw,27px)}.fourth-center small{font-size:12px;color:#bfb3db}.fourth-star{font-size:64px;color:#f4e9ff;filter:drop-shadow(0 0 17px #bca7ff);animation:fade 2s ease both}#fourthBack{position:absolute;top:env(safe-area-inset-top,16px);left:12px;margin-top:15px;background:#09091d99;color:white;border:1px solid #a79af577;border-radius:50%;width:42px;height:42px}.duck-dot{opacity:0;animation:duckAppear .5s ease forwards}@keyframes duckAppear{to{opacity:1}}
+
+/* Números discretos junto a cada estrella de las constelaciones */
+.star-number{font-family:Arial,sans-serif;font-size:3.1px;fill:#eee9ff;stroke:#17112d;stroke-width:.35px;paint-order:stroke;opacity:.94;pointer-events:none;user-select:none}
+#finalBackgroundStars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}#finalBackgroundStars .star{display:block}#fourth .nebula,#fourth .final-sky,#fourth #fourthBack{z-index:1}
+
+/* Reparación del área táctil del telescopio en móvil */
+#telescopeHotspot{pointer-events:none!important;z-index:30!important}
+#telescopeArea{pointer-events:all!important;fill:rgba(255,255,255,0.001)!important;cursor:pointer!important;touch-action:manipulation!important}
+</style><style>
+.final-sky{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#finalMessage{width:min(95vw,650px);height:auto;overflow:visible;filter:drop-shadow(0 0 6px #c9d4ff)}
+.final-link{stroke:#c6d7ff;stroke-width:.8;opacity:0;animation:finalAppear .6s ease forwards}
+.final-dot{fill:#fffdf4;stroke:#d6dcff;stroke-width:.42;opacity:0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #a9baff);animation:finalAppear .6s ease forwards}.final-halo{fill:#c7d3ff;opacity:0;filter:blur(1.2px);animation:finalHaloAppear .6s ease forwards}@keyframes finalHaloAppear{to{opacity:.38}}
+@keyframes finalAppear{to{opacity:1}}
+</style>
+<style id="refinamientos-finales">
+#hintMessage{position:fixed!important;left:0;top:0;transform:translate(-50%,-115%)!important;max-width:min(270px,75vw)!important;width:max-content!important;padding:11px 15px!important;border:1px solid rgba(255,166,218,.82)!important;border-radius:15px!important;background:rgba(35,17,48,.72)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);color:#ffe9f7!important;font:italic 17px/1.35 Georgia,"Times New Roman",serif!important;letter-spacing:.015em;box-shadow:0 0 17px #ff9bd45c,inset 0 0 12px #ffbbdf18!important;pointer-events:none!important;text-align:center!important;z-index:999!important}
+#hintMessage.visible{display:block!important;animation:hintAppear .28s ease-out both}
+@keyframes hintAppear{from{opacity:0;transform:translate(-50%,-105%) scale(.92)}to{opacity:1;transform:translate(-50%,-115%) scale(1)}}
+
+
+.node,.node:focus,.node:active{outline:none!important;-webkit-tap-highlight-color:transparent!important}
+.node.exit-star{fill:#fff4fc!important;stroke:#ffd0f1!important;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ffb7e9)!important}
+.exit-spark{pointer-events:none;fill:none;stroke:#ffd6f3;stroke-width:1.2;filter:drop-shadow(0 0 4px #ffb8ea);animation:exitSpark .65s ease-out forwards}
+@keyframes exitSpark{0%{opacity:1;r:2}100%{opacity:0;r:14}}
+</style>
+<style id="telescope-layer-style">
+#intro{--cover-w:100%;}
+#telescopeImageGlow{position:absolute;left:calc(50% + (750 - 610)*var(--cover-scale,1px));top:0;pointer-events:none;z-index:4;object-fit:fill;filter:drop-shadow(0 0 4px rgba(255,200,255,.75)) drop-shadow(0 0 12px rgba(255,126,235,.55));animation:telescopeLayerPulse 3.1s ease-in-out infinite alternate;will-change:filter,opacity}
+@keyframes telescopeLayerPulse{from{opacity:.50;filter:drop-shadow(0 0 3px rgba(255,210,255,.45)) drop-shadow(0 0 6px rgba(255,140,240,.3))}to{opacity:.96;filter:drop-shadow(0 0 8px rgba(255,211,255,.95)) drop-shadow(0 0 21px rgba(255,134,240,.75))}}
+@media(prefers-reduced-motion:reduce){#telescopeImageGlow{animation:none;opacity:.75}}
+</style><style id="fotos-corazon-estilo">
+.memory{max-width:min(94vw,540px)!important;width:94vw!important;box-sizing:border-box!important}
+#memoryPair{display:none;gap:10px;align-items:center;justify-content:center;width:100%;margin:10px auto 14px}
+#memoryPair img{display:block;width:calc(50% - 5px);height:auto;max-height:48vh;object-fit:contain;border-radius:11px;border:1px solid rgba(255,174,223,.65);box-shadow:0 0 18px rgba(255,124,208,.3);background:rgba(20,10,32,.45)}
+#modal.pair-mode #memoryPair{display:flex;animation:pairReveal .5s ease both}
+#modal.pair-mode #photo{display:none!important}
+#modal.pair-mode #phrase{font:italic clamp(17px,4vw,23px)/1.35 Georgia,serif;color:#ffe1f4;text-shadow:0 0 12px #ff8bce;text-align:center}
+@keyframes pairReveal{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style><style id="heartMemoryStyles">
+#heartMemoryOverlay{position:fixed;inset:0;z-index:9999;background:rgba(12,8,30,.79);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#heartMemoryOverlay.visible{display:flex;animation:hmFade .32s ease both}
+#heartMemoryCard{width:min(94vw,640px);max-height:90dvh;overflow:auto;box-sizing:border-box;background:linear-gradient(140deg,rgba(56,26,66,.94),rgba(27,17,49,.96));border:1.5px solid #f9addb;border-radius:21px;box-shadow:0 0 28px #ff94d550,0 18px 50px #0008;padding:16px 14px 18px;text-align:center}
+#heartMemoryPhotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:center;justify-content:center}
+#heartMemoryPhotos img{display:block;width:100%;height:auto;max-height:55dvh;object-fit:contain;border-radius:10px;box-shadow:0 0 12px #ffb1e02b}
+#heartMemoryPhotos.single{grid-template-columns:minmax(0,1fr)}
+#heartMemoryPhotos.single img{max-height:65dvh;width:auto;max-width:100%;margin:auto}
+#heartMemoryPhotos.four img{max-height:29dvh}
+#heartMemoryText{font:italic clamp(16px,3.8vw,21px)/1.5 Georgia,serif;color:#ffeaf6;text-shadow:0 0 9px #f7a8d477;margin:15px 4px}
+#heartMemoryText:empty{display:none}
+#heartMemoryClose{background:#f7c4e6;color:#402043;border:0;border-radius:20px;padding:9px 25px;font-weight:bold;cursor:pointer}
+@keyframes hmFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+</style></head><body>
+<section id="intro" class="scene"><img id="coverPhoto" alt="" draggable="false" src="media/image_07f5e8952dacb2.jpg"><svg id="skyInvitation" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Te invito a ver las estrellas"><line x1="54.0" y1="8" x2="64.0" y2="8" class="sky-link"/><line x1="64.0" y1="8" x2="74.0" y2="8" class="sky-link"/><line x1="64.0" y1="8" x2="64.0" y2="32" class="sky-link"/><circle cx="74.0" cy="8" r="1.65" class="sky-node"/><circle cx="64.0" cy="8" r="1.65" class="sky-node"/><circle cx="64.0" cy="32" r="1.65" class="sky-node"/><circle cx="54.0" cy="8" r="1.65" class="sky-node"/><line x1="103.0" y1="8" x2="83.0" y2="8" class="sky-link"/><line x1="83.0" y1="8" x2="83.0" y2="20" class="sky-link"/><line x1="83.0" y1="20" x2="83.0" y2="32" class="sky-link"/><line x1="83.0" y1="32" x2="103.0" y2="32" class="sky-link"/><line x1="83.0" y1="20" x2="100.0" y2="20" class="sky-link"/><circle cx="103.0" cy="32" r="1.65" class="sky-node"/><circle cx="83.0" cy="8" r="1.65" class="sky-node"/><circle cx="83.0" cy="20" r="1.65" class="sky-node"/><circle cx="103.0" cy="8" r="1.65" class="sky-node"/><circle cx="100.0" cy="20" r="1.65" class="sky-node"/><circle cx="83.0" cy="32" r="1.65" class="sky-node"/><line x1="141.0" y1="8" x2="157.0" y2="8" class="sky-link"/><line x1="149.0" y1="8" x2="149.0" y2="32" class="sky-link"/><line x1="141.0" y1="32" x2="157.0" y2="32" class="sky-link"/><circle cx="149.0" cy="32" r="1.65" class="sky-node"/><circle cx="157.0" cy="8" r="1.65" class="sky-node"/><circle cx="141.0" cy="8" r="1.65" class="sky-node"/><circle cx="149.0" cy="8" r="1.65" class="sky-node"/><circle cx="157.0" cy="32" r="1.65" class="sky-node"/><circle cx="141.0" cy="32" r="1.65" class="sky-node"/><line x1="170.0" y1="32" x2="170.0" y2="8" class="sky-link"/><line x1="170.0" y1="8" x2="190.0" y2="32" class="sky-link"/><line x1="190.0" y1="32" x2="190.0" y2="8" class="sky-link"/><circle cx="190.0" cy="8" r="1.65" class="sky-node"/><circle cx="170.0" cy="32" r="1.65" class="sky-node"/><circle cx="190.0" cy="32" r="1.65" class="sky-node"/><circle cx="170.0" cy="8" r="1.65" class="sky-node"/><line x1="199.0" y1="8" x2="209.0" y2="32" class="sky-link"/><line x1="209.0" y1="32" x2="219.0" y2="8" class="sky-link"/><circle cx="219.0" cy="8" r="1.65" class="sky-node"/><circle cx="209.0" cy="32" r="1.65" class="sky-node"/><circle cx="199.0" cy="8" r="1.65" class="sky-node"/><line x1="228.0" y1="8" x2="244.0" y2="8" class="sky-link"/><line x1="236.0" y1="8" x2="236.0" y2="32" class="sky-link"/><line x1="228.0" y1="32" x2="244.0" y2="32" class="sky-link"/><circle cx="236.0" cy="32" r="1.65" class="sky-node"/><circle cx="244.0" cy="8" r="1.65" class="sky-node"/><circle cx="228.0" cy="8" r="1.65" class="sky-node"/><circle cx="236.0" cy="8" r="1.65" class="sky-node"/><circle cx="244.0" cy="32" r="1.65" class="sky-node"/><circle cx="228.0" cy="32" r="1.65" class="sky-node"/><line x1="257.0" y1="8" x2="267.0" y2="8" class="sky-link"/><line x1="267.0" y1="8" x2="277.0" y2="8" class="sky-link"/><line x1="267.0" y1="8" x2="267.0" y2="32" class="sky-link"/><circle cx="277.0" cy="8" r="1.65" class="sky-node"/><circle cx="267.0" cy="8" r="1.65" class="sky-node"/><circle cx="267.0" cy="32" r="1.65" class="sky-node"/><circle cx="257.0" cy="8" r="1.65" class="sky-node"/><line x1="296.0" y1="8" x2="306.0" y2="14" class="sky-link"/><line x1="306.0" y1="14" x2="306.0" y2="26" class="sky-link"/><line x1="306.0" y1="26" x2="296.0" y2="32" class="sky-link"/><line x1="296.0" y1="32" x2="286.0" y2="26" class="sky-link"/><line x1="286.0" y1="26" x2="286.0" y2="14" class="sky-link"/><line x1="286.0" y1="14" x2="296.0" y2="8" class="sky-link"/><circle cx="296.0" cy="32" r="1.65" class="sky-node"/><circle cx="286.0" cy="14" r="1.65" class="sky-node"/><circle cx="306.0" cy="14" r="1.65" class="sky-node"/><circle cx="296.0" cy="8" r="1.65" class="sky-node"/><circle cx="286.0" cy="26" r="1.65" class="sky-node"/><circle cx="306.0" cy="26" r="1.65" class="sky-node"/><line x1="54.0" y1="72" x2="64.0" y2="48" class="sky-link"/><line x1="64.0" y1="48" x2="74.0" y2="72" class="sky-link"/><line x1="59.0" y1="64" x2="69.0" y2="64" class="sky-link"/><circle cx="74.0" cy="72" r="1.65" class="sky-node"/><circle cx="69.0" cy="64" r="1.65" class="sky-node"/><circle cx="64.0" cy="48" r="1.65" class="sky-node"/><circle cx="59.0" cy="64" r="1.65" class="sky-node"/><circle cx="54.0" cy="72" r="1.65" class="sky-node"/><line x1="112.0" y1="48" x2="122.0" y2="72" class="sky-link"/><line x1="122.0" y1="72" x2="132.0" y2="48" class="sky-link"/><circle cx="132.0" cy="48" r="1.65" class="sky-node"/><circle cx="122.0" cy="72" r="1.65" class="sky-node"/><circle cx="112.0" cy="48" r="1.65" class="sky-node"/><line x1="161.0" y1="48" x2="141.0" y2="48" class="sky-link"/><line x1="141.0" y1="48" x2="141.0" y2="60" class="sky-link"/><line x1="141.0" y1="60" x2="141.0" y2="72" class="sky-link"/><line x1="141.0" y1="72" x2="161.0" y2="72" class="sky-link"/><line x1="141.0" y1="60" x2="158.0" y2="60" class="sky-link"/><circle cx="161.0" cy="72" r="1.65" class="sky-node"/><circle cx="141.0" cy="48" r="1.65" class="sky-node"/><circle cx="141.0" cy="60" r="1.65" class="sky-node"/><circle cx="161.0" cy="48" r="1.65" class="sky-node"/><circle cx="158.0" cy="60" r="1.65" class="sky-node"/><circle cx="141.0" cy="72" r="1.65" class="sky-node"/><line x1="170.0" y1="72" x2="170.0" y2="48" class="sky-link"/><line x1="170.0" y1="48" x2="187.0" y2="48" class="sky-link"/><line x1="187.0" y1="48" x2="190.0" y2="57" class="sky-link"/><line x1="190.0" y1="57" x2="170.0" y2="60" class="sky-link"/><line x1="190.0" y1="57" x2="190.0" y2="72" class="sky-link"/><circle cx="190.0" cy="72" r="1.65" class="sky-node"/><circle cx="170.0" cy="48" r="1.65" class="sky-node"/><circle cx="187.0" cy="48" r="1.65" class="sky-node"/><circle cx="170.0" cy="60" r="1.65" class="sky-node"/><circle cx="190.0" cy="57" r="1.65" class="sky-node"/><circle cx="170.0" cy="72" r="1.65" class="sky-node"/><line x1="228.0" y1="48" x2="228.0" y2="72" class="sky-link"/><line x1="228.0" y1="72" x2="248.0" y2="72" class="sky-link"/><circle cx="228.0" cy="72" r="1.65" class="sky-node"/><circle cx="248.0" cy="72" r="1.65" class="sky-node"/><circle cx="228.0" cy="48" r="1.65" class="sky-node"/><line x1="257.0" y1="72" x2="267.0" y2="48" class="sky-link"/><line x1="267.0" y1="48" x2="277.0" y2="72" class="sky-link"/><line x1="262.0" y1="64" x2="272.0" y2="64" class="sky-link"/><circle cx="277.0" cy="72" r="1.65" class="sky-node"/><circle cx="272.0" cy="64" r="1.65" class="sky-node"/><circle cx="267.0" cy="48" r="1.65" class="sky-node"/><circle cx="262.0" cy="64" r="1.65" class="sky-node"/><circle cx="257.0" cy="72" r="1.65" class="sky-node"/><line x1="306.0" y1="48" x2="286.0" y2="48" class="sky-link"/><line x1="286.0" y1="48" x2="286.0" y2="60" class="sky-link"/><line x1="286.0" y1="60" x2="306.0" y2="60" class="sky-link"/><line x1="306.0" y1="60" x2="306.0" y2="72" class="sky-link"/><line x1="306.0" y1="72" x2="286.0" y2="72" class="sky-link"/><circle cx="306.0" cy="72" r="1.65" class="sky-node"/><circle cx="286.0" cy="48" r="1.65" class="sky-node"/><circle cx="286.0" cy="60" r="1.65" class="sky-node"/><circle cx="306.0" cy="48" r="1.65" class="sky-node"/><circle cx="286.0" cy="72" r="1.65" class="sky-node"/><circle cx="306.0" cy="60" r="1.65" class="sky-node"/><line x1="74.0" y1="88" x2="54.0" y2="88" class="sky-link"/><line x1="54.0" y1="88" x2="54.0" y2="100" class="sky-link"/><line x1="54.0" y1="100" x2="54.0" y2="112" class="sky-link"/><line x1="54.0" y1="112" x2="74.0" y2="112" class="sky-link"/><line x1="54.0" y1="100" x2="71.0" y2="100" class="sky-link"/><circle cx="74.0" cy="112" r="1.65" class="sky-node"/><circle cx="54.0" cy="88" r="1.65" class="sky-node"/><circle cx="54.0" cy="100" r="1.65" class="sky-node"/><circle cx="74.0" cy="88" r="1.65" class="sky-node"/><circle cx="71.0" cy="100" r="1.65" class="sky-node"/><circle cx="54.0" cy="112" r="1.65" class="sky-node"/><line x1="103.0" y1="88" x2="83.0" y2="88" class="sky-link"/><line x1="83.0" y1="88" x2="83.0" y2="100" class="sky-link"/><line x1="83.0" y1="100" x2="103.0" y2="100" class="sky-link"/><line x1="103.0" y1="100" x2="103.0" y2="112" class="sky-link"/><line x1="103.0" y1="112" x2="83.0" y2="112" class="sky-link"/><circle cx="103.0" cy="112" r="1.65" class="sky-node"/><circle cx="83.0" cy="88" r="1.65" class="sky-node"/><circle cx="83.0" cy="100" r="1.65" class="sky-node"/><circle cx="103.0" cy="88" r="1.65" class="sky-node"/><circle cx="83.0" cy="112" r="1.65" class="sky-node"/><circle cx="103.0" cy="100" r="1.65" class="sky-node"/><line x1="112.0" y1="88" x2="122.0" y2="88" class="sky-link"/><line x1="122.0" y1="88" x2="132.0" y2="88" class="sky-link"/><line x1="122.0" y1="88" x2="122.0" y2="112" class="sky-link"/><circle cx="132.0" cy="88" r="1.65" class="sky-node"/><circle cx="122.0" cy="88" r="1.65" class="sky-node"/><circle cx="122.0" cy="112" r="1.65" class="sky-node"/><circle cx="112.0" cy="88" r="1.65" class="sky-node"/><line x1="141.0" y1="112" x2="141.0" y2="88" class="sky-link"/><line x1="141.0" y1="88" x2="158.0" y2="88" class="sky-link"/><line x1="158.0" y1="88" x2="161.0" y2="97" class="sky-link"/><line x1="161.0" y1="97" x2="141.0" y2="100" class="sky-link"/><line x1="161.0" y1="97" x2="161.0" y2="112" class="sky-link"/><circle cx="161.0" cy="112" r="1.65" class="sky-node"/><circle cx="141.0" cy="88" r="1.65" class="sky-node"/><circle cx="158.0" cy="88" r="1.65" class="sky-node"/><circle cx="141.0" cy="100" r="1.65" class="sky-node"/><circle cx="161.0" cy="97" r="1.65" class="sky-node"/><circle cx="141.0" cy="112" r="1.65" class="sky-node"/><line x1="190.0" y1="88" x2="170.0" y2="88" class="sky-link"/><line x1="170.0" y1="88" x2="170.0" y2="100" class="sky-link"/><line x1="170.0" y1="100" x2="170.0" y2="112" class="sky-link"/><line x1="170.0" y1="112" x2="190.0" y2="112" class="sky-link"/><line x1="170.0" y1="100" x2="187.0" y2="100" class="sky-link"/><circle cx="190.0" cy="112" r="1.65" class="sky-node"/><circle cx="170.0" cy="88" r="1.65" class="sky-node"/><circle cx="170.0" cy="100" r="1.65" class="sky-node"/><circle cx="190.0" cy="88" r="1.65" class="sky-node"/><circle cx="187.0" cy="100" r="1.65" class="sky-node"/><circle cx="170.0" cy="112" r="1.65" class="sky-node"/><line x1="199.0" y1="88" x2="199.0" y2="112" class="sky-link"/><line x1="199.0" y1="112" x2="219.0" y2="112" class="sky-link"/><circle cx="199.0" cy="112" r="1.65" class="sky-node"/><circle cx="219.0" cy="112" r="1.65" class="sky-node"/><circle cx="199.0" cy="88" r="1.65" class="sky-node"/><line x1="228.0" y1="88" x2="228.0" y2="112" class="sky-link"/><line x1="228.0" y1="112" x2="248.0" y2="112" class="sky-link"/><circle cx="228.0" cy="112" r="1.65" class="sky-node"/><circle cx="248.0" cy="112" r="1.65" class="sky-node"/><circle cx="228.0" cy="88" r="1.65" class="sky-node"/><line x1="257.0" y1="112" x2="267.0" y2="88" class="sky-link"/><line x1="267.0" y1="88" x2="277.0" y2="112" class="sky-link"/><line x1="262.0" y1="104" x2="272.0" y2="104" class="sky-link"/><circle cx="277.0" cy="112" r="1.65" class="sky-node"/><circle cx="272.0" cy="104" r="1.65" class="sky-node"/><circle cx="267.0" cy="88" r="1.65" class="sky-node"/><circle cx="262.0" cy="104" r="1.65" class="sky-node"/><circle cx="257.0" cy="112" r="1.65" class="sky-node"/><line x1="306.0" y1="88" x2="286.0" y2="88" class="sky-link"/><line x1="286.0" y1="88" x2="286.0" y2="100" class="sky-link"/><line x1="286.0" y1="100" x2="306.0" y2="100" class="sky-link"/><line x1="306.0" y1="100" x2="306.0" y2="112" class="sky-link"/><line x1="306.0" y1="112" x2="286.0" y2="112" class="sky-link"/><circle cx="306.0" cy="112" r="1.65" class="sky-node"/><circle cx="286.0" cy="88" r="1.65" class="sky-node"/><circle cx="286.0" cy="100" r="1.65" class="sky-node"/><circle cx="306.0" cy="88" r="1.65" class="sky-node"/><circle cx="286.0" cy="112" r="1.65" class="sky-node"/><circle cx="306.0" cy="100" r="1.65" class="sky-node"/></svg>
+<img id="telescopeImageGlow" src="media/image_574a848f878b63.png" alt="" aria-hidden="true" /><svg id="telescopeHotspot" viewBox="0 0 841 1870" preserveAspectRatio="none" aria-label="Tocar el telescopio para entrar" role="button" tabindex="0">
+<polygon id="telescopeArea" points="635,940 702,944 727,988 701,1058 673,1108 679,1175 724,1310 772,1430 750,1455 669,1284 666,1435 639,1448 640,1280 546,1456 518,1445 593,1245 597,1152 574,1090 582,1025" fill="transparent"/>
+</svg><button id="floatingHint" aria-label="Pista sobre el telescopio" type="button">✦</button><div id="hintMessage" role="status">¿Qué pasa si tocas el telescopio?</div></section>
+<section id="space" class="scene hidden"><div class="nebula"></div><div class="nebula two"></div><div id="stars"></div><div id="meteors"></div>
+<svg id="constellation" viewBox="0 0 100 110" role="group" aria-label="Constelación interactiva con forma de corazón">
+<path id="heartPath" class="line" pathLength="100" d="M50 30 L32 14 L16 18 L8 34 L15 53 L50 99 L85 53 L92 34 L84 18 L68 14 Z"/>
+<g id="nodes"></g></svg><div id="hint">Toca una estrella para descubrir un recuerdo ✧</div><button id="back" aria-label="Volver al mirador">←</button></section>
+<section id="fourth" class="scene hidden" aria-label="Mensaje final de constelaciones"><div id="finalBackgroundStars" aria-hidden="true"></div><div class="nebula"></div><div class="nebula two"></div><div class="final-sky"><svg id="finalMessage" viewBox="0 0 360 190" role="img" aria-label="TE AMO, AMOR DE MI VIDA"></svg></div><button id="fourthBack" aria-label="Volver al chivo">←</button></section>
+<button id="musicToggle" aria-label="Abrir reproductor de música" aria-expanded="false">✦</button>
+<aside id="player" aria-label="Reproductor musical"><div id="playerSparkles" aria-hidden="true"></div>
+<div class="album"><img class="cover" id="cover" alt="Portada de la canción"><div><div class="songtitle" id="songtitle">Canción 1</div><div class="artist" id="artist">Tu artista</div></div></div>
+<input type="range" id="seek" min="0" max="100" value="0" aria-label="Progreso de canción">
+<div class="timings"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+<div class="controls"><button id="prev" aria-label="Anterior">⏮</button><button id="playPause" aria-label="Reproducir">▶</button><button id="next" aria-label="Siguiente">⏭</button></div>
+<div style="font-size:14px;margin-bottom:8px">Lista de reproducción</div><div id="playlist"></div>
+</aside><audio id="audio" preload="metadata"></audio>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Recuerdo"><div class="memory"><div id="memoryPair"><img alt="Foto 1 de pequeños" src="media/image_e6e582951209b2.webp"><img alt="Foto 2 de pequeños" src="media/image_b1e42481b7afc4.webp"></div><img id="photo" alt="Fotografía de recuerdo"><p id="phrase"></p><button id="close">Cerrar ✧</button></div></div>
+<script>
+const $=id=>document.getElementById(id), intro=$('intro'),space=$('space'),modal=$('modal');
+const GUIDE='Toca cualquier estrella para descubrir un recuerdo. Sigue los números del 1 al 10.';
+const STAR_GUIDE='Toca cualquier estrella para descubrir un recuerdo. Sigue los números del 1 al 13.';
+
+function goWithSpark(action){
+ const node=document.activeElement;
+ if(node && node.classList && node.classList.contains('node')){
+  const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ring.setAttribute('cx',node.getAttribute('cx'));ring.setAttribute('cy',node.getAttribute('cy'));
+  ring.setAttribute('r','2');ring.setAttribute('class','exit-spark');
+  $('nodes').append(ring);
+  setTimeout(action,420);
+ }else action();
+}
+const enterSpace=()=>{
+ intro.classList.add('hidden');space.classList.remove('hidden');document.body.classList.add('in-space');
+ // Espera dos segundos tras tocar el telescopio antes de iniciar la música.
+ setTimeout(()=>{
+   if(audio.paused){
+     const result=audio.play();
+     if(result&&result.catch)result.catch(()=>{$('player').classList.add('open');$('musicToggle').setAttribute('aria-expanded','true')});
+   }
+ },2000);
+};
+$('telescopeArea').addEventListener('click',enterSpace);
+// Compatibilidad táctil: la silueta recibe también el gesto directo en móviles.
+$('telescopeArea').addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();enterSpace();}});
+$('telescopeArea').addEventListener('touchend',e=>{e.preventDefault();enterSpace();},{passive:false});
+$('telescopeHotspot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterSpace()}});
+
+$('back').onclick=()=>{
+ clearTimeout(stageTimer);
+ if(galaxyIndex>1){showStage(galaxyIndex-2);return;}
+ if(galaxyIndex===1){galaxyIndex=0;buildHeart();return;}
+ space.classList.add('hidden');intro.classList.remove('hidden');
+ document.body.classList.remove('in-space');
+ $('player').classList.remove('open');$('musicToggle').setAttribute('aria-expanded','false');
+};
+let seed=12345;const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+for(let i=0;i<125;i++){let s=document.createElement('i');s.className='star';s.style.left=rand()*100+'%';s.style.top=rand()*100+'%';s.style.setProperty('--t',(1.6+rand()*3)+'s');s.style.animationDelay=(-rand()*5)+'s';$('stars').append(s)}
+for(let i=0;i<125;i++){let star=document.createElement('i');star.className='star';star.style.left=rand()*100+'%';star.style.top=rand()*100+'%';star.style.setProperty('--t',(1.6+rand()*3)+'s');star.style.animationDelay=(-rand()*5)+'s';$('finalBackgroundStars').append(star)}
+for(let i=0;i<4;i++){let m=document.createElement('i');m.className='meteor';m.style.top=(12+i*19)+'%';m.style.left=(70+i*7)+'%';m.style.animationDelay=(-i*2.3)+'s';m.style.animationDuration=(9+i*2)+'s';$('meteors').append(m)}
+// Ten vertices form a fully closed, angular heart: five photos, one exit, four decorative stars.
+const heartPoints=[[50,30],[32,14],[16,18],[8,34],[15,53],[50,99],[85,53],[92,34],[84,18],[68,14]];
+const photoVertices=[1,2,4,6,8];
+const heartMemories=photoVertices.map(i=>heartPoints[i]);
+const heartTip=heartPoints[5];
+let galaxyIndex=0,photoIndex=0;
+const messages=['Cada estrella guarda un instante especial.','Hay recuerdos que brillan para siempre.','Contigo, hasta el universo parece más bonito.','Un momento que quiero conservar.','Una pequeña parte de nuestro universo.'];
+function makeNode(x,y,label,action,i){let c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','2.6');c.setAttribute('class','node'+((label.includes('siguiente página'))?' exit-star':''));c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label',label);c.style.animationDelay=(i*.22)+'s';c.addEventListener('click',action);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});$('nodes').append(c)}
+function addStarNumber(x,y,n){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x+3.1);t.setAttribute('y',y-2.2);t.setAttribute('class','star-number');t.textContent=n;$('nodes').append(t)}
+function showPhoto(i){modal.classList.remove('pair-mode');photoIndex=(i+5)%5;$('photo').src='fotos/galaxia'+(galaxyIndex+1)+'/foto'+(photoIndex+1)+'.jpg';$('photo').onerror=()=>{$('photo').removeAttribute('src');$('photo').alt='Aquí aparecerá la fotografía '+(photoIndex+1)};$('phrase').textContent=messages[photoIndex];modal.classList.add('show')}
+function showChildhoodPhotos(){modal.classList.add('pair-mode');$('phrase').textContent='Estos eramos nosotros de chiquitos.';modal.classList.add('show')}
+function buildHeart(){
+ galaxyIndex=0;$('heartPath').style.animation='';$('nodes').replaceChildren();$('constellation').style.opacity='1';
+ $('heartPath').setAttribute('d','M50 30 L32 14 L16 18 L8 34 L15 53 L50 99 L85 53 L92 34 L84 18 L68 14 Z');
+ // Recorrido consecutivo desde la parte izquierda superior, siguiendo el contorno.
+ const order=[4,3,2,1,0,9,8,7,6,5];
+ order.forEach((idx,n)=>{
+  const [x,y]=heartPoints[idx],isExit=idx===5;
+  const action=isExit?()=>goWithSpark(showNextGalaxy):()=>showHeartMemory(n+1);
+  makeNode(x,y,isExit?'Punto '+(n+1)+': ir al pato':'Punto '+(n+1)+': abrir recuerdo',action,n);
+  addStarNumber(x,y,n+1);
+ });
+ $('hint').textContent=GUIDE;
+}
+// Pato de perfil, basado en la referencia aprobada: cola izquierda,
+// lomo, cuello largo, cabeza redonda, pico a la derecha y dos patitas.
+// Los diez nodos principales siguen el perímetro, sin saltos de numeración.
+const duckPoints=[
+ [11,44],[16,46],[22,47],[28,45],[34,42], // cola y lomo
+ [40,40],[46,41],[52,42],[57,40],[60,35],
+ [62,27],[61,20],[64,14],[69,11],[74,12], // cabeza
+ [79,16],[81,20],[86,22],[93,26],[87,29], // pico
+ [80,29],[76,33],[73,39],[75,48],[76,56],
+ [73,64],[68,69],[62,72],[57,74],[51,75],
+ [44,75],[37,75],[31,74],[25,71],[20,67],
+ [16,61],[13,54],[11,44]
+];
+const duckPath='M'+duckPoints.map(p=>p.join(' ')).join(' L')+
+ // Ala interior, ojo y dos patas: puntos auxiliares sin numeración.
+ ' M24 53 Q39 62 53 51 Q60 58 54 66 Q40 73 28 65 Z'+
+ ' M70 20 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0'+
+ ' M32 74 L31 83 L26 87 L39 87 L35 83 L35 75'+
+ ' M54 75 L53 83 L49 87 L62 87 L58 83 L58 74';
+// Mariposa: dos alas superiores, dos inferiores, antenas y cuerpo sin estrellas superpuestas.
+const butterflyPoints=[
+ [9,48],[12,32],[22,19],[35,16],[45,29],[50,40],
+ [55,29],[65,16],[78,19],[88,32],[91,48],
+ [78,56],[90,70],[84,84],[70,88],[57,72],
+ [50,61],[43,72],[30,88],[16,84],[10,70],[22,56],[9,48]
+];
+const butterflyPath='M'+butterflyPoints.map(p=>p.join(' ')).join(' L')+
+ ' M50 40 L44 12 M50 40 L56 12 M50 40 L50 79';
+// Estrella de cinco puntas: diez vértices alternados, fáciles de reconocer.
+const starPoints=[];
+for(let i=0;i<10;i++){
+ const angle=(-90+i*36)*Math.PI/180;
+ const radius=i%2===0?42:19;
+ starPoints.push([50+radius*Math.cos(angle),50+radius*Math.sin(angle)]);
+}
+const starPath='M'+starPoints.map(p=>p.join(' ')).join(' L')+' Z';
+// Tres recuerdos adicionales, separados entre sí y del contorno de la estrella.
+starPoints.push([42,43],[58,43],[50,57]);
+const galaxyStages=[
+ {name:'pato',points:duckPoints.slice(0,-1),path:duckPath,active:[0,4,9,13,17,19,23,27,32,36],hint:'Sigue las 10 estrellas numeradas del pato; la 10 abre la mariposa ✧'},
+ {name:'mariposa',points:butterflyPoints.slice(0,-1),path:butterflyPath,active:[0,2,4,6,8,10,12,14,18,21],hint:'Sigue las 10 estrellas numeradas de la mariposa; la 10 abre la estrella ✧'},
+ {name:'estrella',points:starPoints,path:starPath,active:[0,1,2,3,4,5,6,7,8,9,10,11,12],hint:'Descubre los 12 recuerdos; la estrella 13 guarda un mensaje especial ✧'}
+];
+let stageTimer;
+function showNextGalaxy(){showStage(0)}
+function showStage(stage){
+ clearTimeout(stageTimer);galaxyIndex=stage+1;modal.classList.remove('show');
+ const data=galaxyStages[stage];$('nodes').replaceChildren();$('constellation').style.opacity='0';
+ stageTimer=setTimeout(()=>{
+  const path=$('heartPath');path.style.animation='none';path.setAttribute('d',data.path);void path.getBoundingClientRect();path.style.animation='draw 4.2s ease forwards .35s';
+  // Solo diez puntos activos, numerados en secuencia; los demás son opacos.
+  data.points.forEach(([x,y],idx)=>{
+   const number=data.active.indexOf(idx)+1;
+   if(number){
+    const isExit=number===(stage===2?13:10);
+    makeNode(x,y,'Punto '+number+(isExit?': siguiente página':': estrella activa'),
+      isExit?()=>goWithSpark(()=>stage===2?openFourth():showStage(stage+1)):()=>showGalaxyMemory(stage,number),number-1);
+    addStarNumber(x,y,number);
+   }else{
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','1.15');
+    dot.setAttribute('fill','#8b8c9f');dot.setAttribute('opacity','.38');
+    dot.style.pointerEvents='none';$('nodes').append(dot);
+   }
+  });
+  $('hint').textContent=stage===2?STAR_GUIDE:GUIDE;$('constellation').style.opacity='1';
+ },450)
+}
+function openFourth(){modal.classList.remove('show');$('space').classList.add('hidden');$('fourth').classList.remove('hidden');document.body.classList.add('in-space');buildFinalMessage()}
+$('fourthBack').addEventListener('click',()=>{$('fourth').classList.add('hidden');$('space').classList.remove('hidden');showStage(2)});
+const finalGlyph={
+'T':[[[0,0],[20,0],[10,0],[10,24]],[[0,2],[2,1],[2,3]]],
+'E':[[[20,0],[0,0],[0,12],[17,12],[0,24],[20,24]],[[0,1],[1,2],[2,3],[2,4],[4,5]]],
+'A':[[[0,24],[10,0],[20,24],[5,15],[15,15]],[[0,1],[1,2],[3,4]]],
+'M':[[[0,24],[0,0],[10,12],[20,0],[20,24]],[[0,1],[1,2],[2,3],[3,4]]],
+'O':[[[10,0],[20,7],[20,18],[10,24],[0,18],[0,7]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]],
+'R':[[[0,24],[0,0],[17,0],[20,10],[0,12],[20,24]],[[0,1],[1,2],[2,3],[3,4],[3,5]]],
+'D':[[[0,0],[14,0],[20,8],[20,17],[14,24],[0,24]],[[0,1],[1,5],[1,2],[2,3],[3,4],[4,5]]],
+'I':[[[0,0],[16,0],[8,0],[8,24],[0,24],[16,24]],[[0,2],[2,1],[2,3],[4,3],[3,5]]],
+'V':[[[0,0],[10,24],[20,0]],[[0,1],[1,2]]],
+',':[[[5,22],[3,28]],[[0,1]]],
+'.':[[[5,24]],[]]
+};
+function buildFinalMessage(){
+ const svg=$('finalMessage');svg.replaceChildren();const NS='http://www.w3.org/2000/svg';
+ const rows=['TE AMO,','AMOR DE','MI VIDA.'];let delay=0;
+ rows.forEach((row,r)=>{
+  const step=29;let width=[...row].reduce((v,ch)=>v+(ch===' '?15:step),0)-9;
+  let x=(360-width)/2,y=36+r*59;
+  for(const ch of row){if(ch===' '){x+=15;continue}const g=finalGlyph[ch];if(!g){x+=step;continue}
+   const [pts,edges]=g;
+   edges.forEach(([a,b])=>{const line=document.createElementNS(NS,'line');line.setAttribute('x1',x+pts[a][0]);line.setAttribute('y1',y+pts[a][1]);line.setAttribute('x2',x+pts[b][0]);line.setAttribute('y2',y+pts[b][1]);line.setAttribute('class','final-link');line.style.animationDelay=(delay++*.075)+'s';svg.append(line)});
+   pts.forEach(([px,py])=>{const d=(delay++*.075)+'s';const halo=document.createElementNS(NS,'circle');halo.setAttribute('cx',x+px);halo.setAttribute('cy',y+py);halo.setAttribute('r','3.5');halo.setAttribute('class','final-halo');halo.style.animationDelay=d;svg.append(halo);const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x+px);c.setAttribute('cy',y+py);c.setAttribute('r','2.15');c.setAttribute('class','final-dot');c.style.animationDelay=d;svg.append(c)});
+   x+=step;
+  }
+ });
+}
+
+buildHeart();
+let touchX=null;$('photo').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});$('photo').addEventListener('touchend',e=>{if(touchX===null)return;let delta=e.changedTouches[0].clientX-touchX;if(Math.abs(delta)>40)showPhoto(photoIndex+(delta<0?1:-1));touchX=null},{passive:true});
+for(let i=0;i<48;i++){let dot=document.createElement('i');dot.style.left=rand()*100+'%';dot.style.top=rand()*100+'%';dot.style.setProperty('--t',(1.5+rand()*3.5)+'s');dot.style.animationDelay=(-rand()*5)+'s';$('playerSparkles').append(dot)}
+$('close').onclick=()=>modal.classList.remove('show');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+
+const tracks=[
+{title:'Desde Que te Tengo',artist:'Carín León',src:'media/audio_8c6ca2222a4b23.mp3',cover:'media/image_e3ec5fed631b07.jpg'},
+{title:'Eres',artist:'Café Tacvba',src:'media/audio_a2e6ee198dbe3e.mp3',cover:'media/image_01ae17eab278cc.jpg'},
+{title:'Amé',artist:'Christian Nodal',src:'media/audio_8b623ed13c940b.mp3',cover:'media/image_5cd02b987e93b6.jpg'},
+{title:'EaZt',artist:'Jay Wheeler',src:'media/audio_ae1ab6ee68f0bf.mp3',cover:'media/image_ec3c4c845760c3.jpg'}
+];
+const audio=$('audio');let trackIndex=0;
+const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
+function selectTrack(i,autoplay=false){trackIndex=(i+tracks.length)%tracks.length;let t=tracks[trackIndex];audio.src=t.src;$('songtitle').textContent=t.title;$('artist').textContent=t.artist;if(t.cover){$('cover').src=t.cover}else{$('cover').removeAttribute('src')};$('cover').onerror=()=>{$('cover').removeAttribute('src')};$('seek').value=0;$('elapsed').textContent='0:00';$('duration').textContent='0:00';renderPlaylist();if(autoplay)audio.play().catch(()=>{});}
+function renderPlaylist(){$('playlist').replaceChildren();tracks.forEach((t,i)=>{let b=document.createElement('button');b.className='track'+(i===trackIndex?' active':'');b.innerHTML='<span>♫</span><span></span>';b.lastElementChild.textContent=t.title+' — '+t.artist;b.onclick=()=>selectTrack(i,true);$('playlist').append(b)})}
+$('musicToggle').onclick=()=>{let open=$('player').classList.toggle('open');$('musicToggle').setAttribute('aria-expanded',String(open))};
+$('playPause').onclick=()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
+$('prev').onclick=()=>selectTrack(trackIndex-1,true);
+$('next').onclick=()=>selectTrack(trackIndex+1,true);
+audio.onplay=()=>$('playPause').textContent='❚❚';
+audio.onpause=()=>$('playPause').textContent='▶';
+audio.onloadedmetadata=()=>$('duration').textContent=fmt(audio.duration);
+audio.ontimeupdate=()=>{$('elapsed').textContent=fmt(audio.currentTime);if(audio.duration)$('seek').value=audio.currentTime/audio.duration*100};
+$('seek').oninput=()=>{if(audio.duration)audio.currentTime=Number($('seek').value)/100*audio.duration};
+audio.onended=()=>selectTrack(trackIndex+1,true);
+selectTrack(0);
+</script><script>(function(){
+ const hint=document.getElementById('floatingHint'),message=document.getElementById('hintMessage');
+ let opened=false;
+ function closeHint(){
+   if(!opened)return;
+   opened=false;message.classList.remove('visible');
+   hint.style.animationPlayState='running';
+ }
+ hint.addEventListener('click',function(e){
+   e.stopPropagation();
+   if(opened){closeHint();return;}
+   // Pause CSS motion at its current position.
+   hint.style.animationPlayState='paused';
+   const r=hint.getBoundingClientRect(),w=Math.min(270,innerWidth*.75);
+   const x=Math.max(w/2+10,Math.min(innerWidth-w/2-10,r.left+r.width/2));
+   const y=Math.max(85,r.top-8);
+   message.style.left=x+'px';message.style.top=y+'px';
+   message.classList.add('visible');opened=true;
+ });
+ document.addEventListener('click',function(e){
+   if(opened && !hint.contains(e.target) && !message.contains(e.target))closeHint();
+ });
+ document.addEventListener('touchmove',e=>{
+   if(!e.target.closest('#playlist,#trackList'))e.preventDefault()
+ },{passive:false});
+})();</script><script id="telescope-layer-position">
+(function(){
+ const el=document.getElementById('telescopeImageGlow'),scene=document.getElementById('intro');
+ function place(){const r=scene.getBoundingClientRect(),scale=Math.max(r.width/1220,r.height/2712),ox=(r.width-1220*scale)/2,oy=(r.height-2712*scale)/2;
+ el.style.left=(ox+750*scale)+'px';el.style.top=(oy+1385*scale)+'px';el.style.width=(390*scale)+'px';el.style.height=(750*scale)+'px';}
+ addEventListener('resize',place);place();
+})();
+</script><div id="heartMemoryOverlay" role="dialog" aria-modal="true" aria-label="Recuerdo del corazón"><div id="heartMemoryCard"><div id="heartMemoryPhotos"></div><p id="heartMemoryText"></p><div id="memoryNav"><button id="memoryPrev" type="button" aria-label="Recuerdo anterior">‹</button><span id="memoryCounter"></span><button id="memoryNext" type="button" aria-label="Recuerdo siguiente">›</button></div>
+<div id="duckEmpty" hidden><span>✧</span><p>Este recuerdo espera sus fotografías</p><label for="duckFile">Elegir foto</label><input type="file" id="duckFile" accept="image/*" multiple hidden></div>
+<button id="heartMemoryClose" type="button">Cerrar ✧</button></div></div><script>
+(function(){
+const overlay=document.getElementById('heartMemoryOverlay'),photos=document.getElementById('heartMemoryPhotos'),text=document.getElementById('heartMemoryText');
+const memories={2:{photos:["media/image_27023b163996a0.webp", "media/image_216975120fc6fa.webp"],text:"Estos somos nosotros ahora."},3:{photos:["media/image_3e6ac093249312.webp"],text:"Aunque a veces nos vemos así."},4:{photos:["media/image_22046da5dcef3e.webp", "media/image_68be645318e060.webp"],text:"Todo empezó aquí, desde este punto nos cambió la vida."},5:{photos:["media/image_09ee9bec65c687.webp", "media/image_157851478e3439.webp", "media/image_d33830f0c04812.webp", "media/image_5ca10f4d9c79f0.webp"],text:"Y aquí supe que eras bien borracha."},6:{photos:[],text:"A partir de aquí no hemos dejado de crear recuerdos, los cuales siempre llevo en el corazón, espero no olvides ninguno."},7:{photos:["media/image_3737db6d8f0052.webp"],text:""},8:{photos:["media/image_2c0c25f29ef1cd.webp"],text:""},9:{photos:["media/image_90848cf3893d69.webp"],text:""},};
+window.showHeartMemory=function(num){const item=memories[num];if(!item)return;
+photos.replaceChildren();photos.className=item.photos.length===1?'single':item.photos.length===4?'four':'';
+for(const src of item.photos){const img=document.createElement('img');img.src=src;img.alt='Fotografía del recuerdo '+num;photos.append(img)}
+text.textContent=item.text;overlay.classList.add('visible')};
+function close(){overlay.classList.remove('visible')}
+document.getElementById('heartMemoryClose').onclick=close;
+overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+})();</script>
+<style id="recuerdos-navegacion">
+#memoryNav{display:flex;justify-content:space-between;align-items:center;margin:10px auto 2px;width:min(100%,310px);color:#e7b8df}
+#memoryNav button{border:1px solid rgba(247,168,221,.32);background:rgba(255,178,226,.06);color:#f6cce8;border-radius:50%;width:36px;height:36px;font:28px/30px Georgia,serif;cursor:pointer;transition:background .25s,box-shadow .25s}
+#memoryNav button:active{background:rgba(255,178,226,.22);box-shadow:0 0 13px #ffa3df88}
+#memoryNav button:disabled{opacity:.16;pointer-events:none}
+#memoryCounter{font:italic 12px Georgia,serif;opacity:.65;letter-spacing:2px}
+#duckEmpty{margin:12px auto 4px;color:#f8d7ed;font:italic 16px Georgia,serif}
+#duckEmpty[hidden]{display:none}
+#duckEmpty span{font-size:38px;color:#e9b4e2}
+#duckEmpty label{display:inline-block;padding:8px 18px;border:1px solid #e9a8d7aa;border-radius:22px;font:14px Georgia,serif;cursor:pointer}
+#heartMemoryOverlay #heartMemoryPhotos:empty{display:none}
+#heartMemoryOverlay #heartMemoryText:empty{display:none}
+</style>
+<script id="navegacion-y-recuerdos-pato">
+(function(){
+const overlay=document.getElementById('heartMemoryOverlay');
+const photos=document.getElementById('heartMemoryPhotos');
+const phrase=document.getElementById('heartMemoryText');
+const counter=document.getElementById('memoryCounter');
+const prev=document.getElementById('memoryPrev');
+const next=document.getElementById('memoryNext');
+const empty=document.getElementById('duckEmpty');
+const file=document.getElementById('duckFile');
+const original=window.showHeartMemory;
+const childhood=[...document.querySelectorAll('#memoryPair img')].map(i=>i.src);
+let current=1,category='heart';
+const galaxyPhotos={duck:{1:["media/image_f739ae453375d9.webp"],2:["media/image_cbb8c88e8ce7aa.webp"],3:["media/image_4c279c84c44223.webp"],4:["media/image_d388c88c4ceb18.webp"],5:["media/image_945637d0269fa0.webp"],6:["media/image_f8e8c2da231ffa.webp"],7:["media/image_1b8ae82eda8bc3.webp"],8:["media/image_9f781abb26a42b.webp"],9:["media/image_d21874ed7c3b03.webp"]},butterfly:{1:["media/image_d9292ddbf47887.webp"],2:["media/image_1e8e112fd18dfe.webp"],3:["media/image_459edfe0c2e2b2.webp"],4:["media/image_90b0b1612bd085.webp"],5:["media/image_05a79c162847b1.webp"],6:["media/image_d65c60c7aa2899.webp"],7:["media/video_1051ba8a44d607.mp4"],8:["media/video_fa84eb0a5ce158.mp4"],9:["media/image_f0631e028b30f3.webp"]},star:{1:["media/image_5ceb5e37ed6274.webp"],2:["media/image_ca5f455c95e14d.webp"],3:["media/image_46ce8be4a0e737.webp"],4:["media/image_93c83873068fd1.webp"],5:["media/video_cdc8d9cdd49810.mp4"],6:["media/image_130f568e852124.webp"],7:["media/image_b870320bb173fd.webp"],8:["media/image_7e3bd0de156a49.webp"],9:["media/image_75b55b3eef841d.webp"],10:["media/image_79545b0a007e63.webp"],11:["media/image_ac6cc1737002e7.webp"],12:["media/image_eb1621a72c5643.webp"]}};
+function refresh(){
+  const maxMemory=category==='star'?12:9;
+  counter.textContent=current+' / '+maxMemory;
+  prev.disabled=current===1;next.disabled=current===maxMemory;
+  empty.hidden=true;
+  if(category==='heart'){
+    if(current===1){
+      photos.replaceChildren();photos.className='';
+      childhood.forEach((src,i)=>{const im=document.createElement('img');im.src=src;im.alt='Foto '+(i+1)+' de pequeños';photos.append(im)});
+      phrase.textContent='Estos eramos nosotros de chiquitos.';
+      overlay.classList.add('visible');
+    }else original(current);
+  }else{
+    photos.replaceChildren();photos.className='';
+    phrase.textContent='';
+    const pics=galaxyPhotos[category][current]||[];
+    if(pics.length){
+      photos.className=pics.length===1?'single':pics.length===4?'four':'';
+      pics.forEach((src,i)=>{
+        if(src.startsWith('data:video/') || /\.mp4(?:[?#]|$)/i.test(src)){
+          const vid=document.createElement('video');vid.src=src;vid.controls=true;vid.playsInline=true;vid.preload='metadata';vid.setAttribute('aria-label','Video del recuerdo '+current);photos.append(vid);
+        }else{
+          const im=document.createElement('img');im.src=src;im.alt='Foto '+(i+1)+' de '+category+', punto '+current;photos.append(im);
+        }
+      });
+    }else empty.hidden=false;
+    overlay.classList.add('visible');
+  }
+}
+window.showHeartMemory=function(n){category='heart';current=n;refresh()};
+window.showGalaxyMemory=function(stage,n){
+  category=['duck','butterfly','star'][stage]||'duck';current=n;refresh();
+};
+prev.addEventListener('click',()=>{if(current>1){current--;refresh()}});
+next.addEventListener('click',()=>{if(current<(category==='star'?12:9)){current++;refresh()}});
+file.addEventListener('change',e=>{
+  if(!e.target.files.length)return;
+  galaxyPhotos[category][current]=Array.from(e.target.files).map(f=>URL.createObjectURL(f));
+  refresh();file.value='';
+});
+})();
+</script>
+<style id="videos-mariposa">#heartMemoryPhotos video{display:block;width:100%;max-width:100%;max-height:65dvh;object-fit:contain;border-radius:12px;background:#08050e}#heartMemoryPhotos.single video{margin:auto}</style></body></html>
+<!-- Portada vertical 1220 x 2712 integrada -->
